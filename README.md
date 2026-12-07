@@ -22,14 +22,32 @@ It installs through Augustus' built-in language-pack mechanism
 
 Requires a working Caesar III install (GOG or CD) plus Augustus 4.0.0+.
 
+### Easy one-liner (local checkout)
+
+Auto-detects your Caesar III directory (or pass the path explicitly):
+
 ```sh
-# from the repository root
+./scripts/install.sh
+# or with an explicit path:
 ./scripts/install.sh /path/to/caesar-iii
 ```
 
-The script copies the pack into `<game>/Language/Hungarian/` and sets
-`ui_language_dir=Language/Hungarian` in `augustus.ini` (a backup is written
-first). To revert, restore `augustus.ini.bak-prehungarian`.
+### Easy one-liner (from GitHub, once published)
+
+```sh
+CESAR3_REPO_URL="https://github.com/<OWNER>/<REPO>.git" \
+  curl -fsSL "https://raw.githubusercontent.com/<OWNER>/<REPO>/main/scripts/quick-install.sh" | bash
+```
+
+The installer builds `dist/` from your original English baselines if needed,
+copies the pack into `<game>/Language/Hungarian/`, backs up `augustus.ini` to
+`augustus.ini.bak-prehungarian`, and sets `ui_language_dir=Language/Hungarian`.
+
+To uninstall and revert to English:
+
+```sh
+./scripts/install.sh --uninstall /path/to/caesar-iii
+```
 
 Manual alternative:
 
@@ -65,9 +83,10 @@ dist/                 ready-to-install pack (generated)
 translations/         Hungarian text deltas (UTF-8 JSON)
 assets/               patched font atlas
 tools/                build / validate / export helpers
-scripts/              build.sh, install.sh
+scripts/              build.sh, install.sh, quick-install.sh
 work/                 scratch space for translation chunks (git-ignored)
 spec.md               file-format and localization specification
+skill.md              agent skill for installing and verifying the pack
 CREDITS.md            authors of the reused fan translations
 ```
 
