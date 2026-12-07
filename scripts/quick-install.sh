@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # One-liner installer for the Caesar III Hungarian language pack (Augustus 4.x).
 #
-# Remote one-liner (once pushed to GitHub):
-#   curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/main/scripts/quick-install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/<OWNER>/<REPO>/main/scripts/quick-install.sh | bash -s -- /path/to/caesar-iii
+# Remote one-liner:
+#   curl -fsSL https://raw.githubusercontent.com/hornos/cesar3/main/scripts/quick-install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/hornos/cesar3/main/scripts/quick-install.sh | bash -s -- /path/to/caesar-iii
 #
 # Local one-liner (from anywhere):
 #   bash /home/sysop/cesar3/scripts/quick-install.sh [/path/to/caesar-iii]
 set -euo pipefail
 
-REPO_URL="${CESAR3_REPO_URL:-https://github.com/<OWNER>/<REPO>.git}"
+REPO_URL="${CESAR3_REPO_URL:-https://github.com/hornos/cesar3.git}"
 BRANCH="${CESAR3_BRANCH:-main}"
 
 # If invoked from a local checkout, use it directly without cloning.
@@ -22,10 +22,6 @@ if [[ -n "$SCRIPT_PATH" && -f "$SCRIPT_PATH" ]]; then
 fi
 
 # Piped execution (e.g. curl ... | bash): clone into a temporary directory.
-if [[ "$REPO_URL" == *"<OWNER>"* ]]; then
-    echo "error: set CESAR3_REPO_URL to the published GitHub repository URL before piping." >&2
-    exit 1
-fi
 
 for cmd in git python3; do
     if ! command -v "$cmd" >/dev/null 2>&1; then

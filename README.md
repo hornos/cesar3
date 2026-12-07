@@ -32,11 +32,16 @@ Auto-detects your Caesar III directory (or pass the path explicitly):
 ./scripts/install.sh /path/to/caesar-iii
 ```
 
-### Easy one-liner (from GitHub, once published)
+### Easy one-liner (from GitHub)
 
 ```sh
-CESAR3_REPO_URL="https://github.com/<OWNER>/<REPO>.git" \
-  curl -fsSL "https://raw.githubusercontent.com/<OWNER>/<REPO>/main/scripts/quick-install.sh" | bash
+curl -fsSL https://raw.githubusercontent.com/hornos/cesar3/main/scripts/quick-install.sh | bash
+```
+
+Or pass an explicit game path:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hornos/cesar3/main/scripts/quick-install.sh | bash -s -- /path/to/caesar-iii
 ```
 
 The installer builds `dist/` from your original English baselines if needed,

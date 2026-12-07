@@ -40,11 +40,10 @@ With an explicit game path:
 /home/sysop/cesar3/scripts/install.sh /path/to/caesar-iii
 ```
 
-Once pushed to GitHub (replace `<OWNER>/<REPO>`):
+From GitHub (no local clone needed):
 
 ```sh
-CESAR3_REPO_URL="https://github.com/<OWNER>/<REPO>.git" \
-  curl -fsSL "https://raw.githubusercontent.com/<OWNER>/<REPO>/main/scripts/quick-install.sh" | bash
+curl -fsSL https://raw.githubusercontent.com/hornos/cesar3/main/scripts/quick-install.sh | bash
 ```
 
 ## Rebuild From Translations
