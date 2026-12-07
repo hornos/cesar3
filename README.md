@@ -1,0 +1,76 @@
+# Caesar III — Hungarian language pack
+
+A community Hungarian (magyar) localization for **Caesar III** running on
+**Augustus 4.x** (and compatible with the original engine).
+
+It installs through Augustus' built-in language-pack mechanism
+(`ui_language_dir`), so **no game rebuild is required**.
+
+> Caesar III and its assets are © Sierra Entertainment / Activision. This is a
+> non-commercial fan project. See [CREDITS.md](CREDITS.md) and the Licensing
+> section of [spec.md](spec.md) before redistributing.
+
+## What you get
+
+- Full Hungarian UI (`c3.eng`) — menus, buttons, tooltips, editor labels.
+- Hungarian help and messages (`C3_mm.eng`) — building help, tutorials,
+  mission briefings.
+- Correct Hungarian glyphs `Ő ő Ű ű` via a patched font atlas
+  (`c3.sg2` / `c3.555`).
+
+## Install
+
+Requires a working Caesar III install (GOG or CD) plus Augustus 4.0.0+.
+
+```sh
+# from the repository root
+./scripts/install.sh /path/to/caesar-iii
+```
+
+The script copies the pack into `<game>/Language/Hungarian/` and sets
+`ui_language_dir=Language/Hungarian` in `augustus.ini` (a backup is written
+first). To revert, restore `augustus.ini.bak-prehungarian`.
+
+Manual alternative:
+
+1. Copy `dist/c3.eng`, `dist/C3_mm.eng`, `dist/c3.sg2`, `dist/c3.555` into
+   `<game>/Language/Hungarian/`.
+2. In `<game>/augustus.ini` set:
+   ```ini
+   ui_language_dir=Language/Hungarian
+   ```
+
+## Build from source
+
+Everything is reproducible from **your own** original game files plus the
+translation deltas in `translations/`:
+
+```sh
+./scripts/build.sh /path/to/caesar-iii
+```
+
+| Input | Purpose |
+|---|---|
+| `translations/c3eng_hu.json` | Hungarian UI strings (delta vs English) |
+| `translations/c3mm_hu.json` | Hungarian help/messages (delta vs English) |
+| `<game>/c3.eng`, `<game>/C3_mm.eng` | English baselines you already own |
+| `assets/c3.sg2`, `assets/c3.555` | Patched font atlas (Hungarian glyphs) |
+
+Output is written to `dist/`.
+
+## Repository layout
+
+```
+dist/                 ready-to-install pack (generated)
+translations/         Hungarian text deltas (UTF-8 JSON)
+assets/               patched font atlas
+tools/                build / validate / export helpers
+scripts/              build.sh, install.sh
+work/                 scratch space for translation chunks (git-ignored)
+spec.md               file-format and localization specification
+CREDITS.md            authors of the reused fan translations
+```
+
+## Status / coverage
+
+See [spec.md](spec.md#coverage) for the exact per-file coverage report.

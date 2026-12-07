@@ -1,0 +1,38 @@
+Caesar III – magyar nyelvi csomag
+================================
+
+Ez a csomag a Caesar III (GOG) és az Augustus 4.x magyar szövegeit tartalmazza.
+Telepítéskor semmilyen programot nem kell újrafordítani: az Augustus beépített
+nyelvicsomag-mechanizmusát használja (`ui_language_dir`).
+
+Tartalom
+--------
+  c3.eng      – felületi szövegek (menük, gombok, tippek, szerkesztő)
+  C3_mm.eng   – súgó, üzenetek, küldetésismertetők
+  c3.sg2      – betűatlasz index (a 40 magyar glyph: Ő ő Ű ű)
+  c3.555      – betűatlasz pixelek
+
+Telepítés
+---------
+Kézi másolás a játék gyökerében:
+
+  mkdir -p Language/Hungarian
+  cp c3.eng C3_mm.eng c3.sg2 c3.555 Language/Hungarian/
+
+Majd az augustus.ini-ben:
+
+  ui_language_dir=Language/Hungarian
+
+Visszaállítás: töröld a Language/Hungarian könyvtárat, és állítsd vissza az
+augustus.ini-t a mentett augustus.ini.bak-prehungarian fájlból.
+
+Linuxon, ha az AppImage JACK/PipeWire hiba miatt nem indul:
+
+  LD_PRELOAD=/usr/lib/libpipewire-0.3.so.0 ./augustus-linux.AppImage
+
+Jogi megjegyzés
+---------------
+A Caesar III és eredeti állományai a Sierra Entertainment / Activision
+tulajdonában vannak. Ez egy nem kereskedelmi rajongói fordítás. A felhasznált
+korábbi fordítások szerzői: klei (felület + betűatlasz), kuzosa (súgó/üzenetek),
+Nomad (korai felületi fordítás). Részletek: CREDITS.md, spec.md.
