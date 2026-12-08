@@ -113,6 +113,32 @@ missing letters × ten font styles. Every other glyph is byte-identical to the
 stock atlas; because the redrawn glyphs change size, the `c3.sg2` offset table
 is renumbered and `c3.555` grows by 516 bytes.
 
+#### Correcting the `ó`/`Ó` slots in `CHAR_TO_FONT_IMAGE_EASTERN`
+
+Upstream's `CHAR_TO_FONT_IMAGE_EASTERN` table is tuned for the **Polish** atlas,
+not the Western atlas this pack is built from. Its `ó` (`0xF3`) entry points at
+slot `0x56` (the `é` glyph) and its `Ó` (`0xD3`) entry at `0x6E`, so with the
+pack atlas every `ó` rendered as `é` — `kormányzó` appeared as `kormányzé`,
+`Tanácsadók` as `Tanácsadék`. The same table maps the CP1250 punctuation bytes
+(`„ ” – … •`, non-breaking space) to Polish letters.
+
+The Track B patch therefore fixes the Eastern table to match the glyph slots
+actually present in the pack atlas (identical to the DEFAULT table for every
+Hungarian letter):
+
+| Byte | Char | Old slot | New slot |
+|---|---|---|---|
+| `0xF3` | `ó` | `0x56` (é glyph) | `0x5E` (ó glyph) |
+| `0xD3` | `Ó` | `0x6E` | `0x78` (Ó glyph) |
+
+CP1250 punctuation is remapped to the ASCII glyphs the Western atlas provides:
+`„ “ ”` → `"` (`0x40`), `– —` → `-` (`0x45`), `…` → `.` (`0x4F`), `•` → `*`
+(`0x42`), and non-breaking space → blank (`0x00`). Only these ten entries
+change; every other Hungarian letter already mapped correctly.
+`docs/evidence/hu_o_mapping_fix.png` renders `Kormányzó / Tanácsadók / Súgó`
+through the real atlas with the old and new tables side by side (a word with no
+`ó`, `Amfiteátrum`, is byte-identical between the two).
+
 ### Verified rendering (rebuilt engine, Track B)
 
 A rebuilt Augustus with `LANGUAGE_HUNGARIAN` (see `trackb/`) was launched with
@@ -123,7 +149,12 @@ the installed pack and screenshot-verified:
 - Small plain font: `ŐŐŰŰőőűű` renders with correct double acutes
   (`docs/evidence/hu_glyphs_small_font.png`).
 - In-city UI: `Fájl Beállítások Súgó Tanácsadók`, `Szűrők`, `Játéksebesség`,
-  `Munkanélküliség` all Hungarian (`docs/evidence/hu_city_ui.png`).
+  `Munkanélküliség` all Hungarian (`docs/evidence/hu_city_ui.png`). This
+  screenshot was captured **before** the `ó`/`Ó` slot fix above, which is why
+  its `Tanácsadók`/`Súgó` appear with an `é`-shaped glyph.
+- Offline atlas render proving the fix: `Kormányzó`, `Tanácsadók`, `Súgó`
+  drawn with the old and new Eastern tables side by side
+  (`docs/evidence/hu_o_mapping_fix.png`).
 - Engine log: `Detected language: Hungarian`, `Detected encoding: 1250`,
   `0` "Translation key not found" entries.
 
