@@ -94,8 +94,11 @@ deduplicated (interned) into one blob entry.
 
 ## 4. Encoding and glyphs
 
-The engine stores text as single bytes. Under Western encoding it maps the
-CP1250 Hungarian letters as follows:
+The engine stores text as single bytes. With proper Hungarian support (Track B
+build), the language is detected via `"Új Játék"` and Augustus switches to the
+**Eastern European (CP1250)** encoding, whose font mapping is
+`CHAR_TO_FONT_IMAGE_EASTERN`. Under the plain Western fallback (Track A on a
+stock binary) the default mapping applies:
 
 | Letter | CP1250 byte | Font slot | Present in stock atlas? |
 |---|---|---|---|
@@ -110,9 +113,23 @@ missing letters × ten font styles. Every other glyph is byte-identical to the
 stock atlas; because the redrawn glyphs change size, the `c3.sg2` offset table
 is renumbered and `c3.555` grows by 516 bytes.
 
-Because stock Augustus logs the language as `Unknown` and falls back to
-**Western** encoding, `0xD5/F5/DB/FB` map to slots `0x79/0x60/0x7D/0x64`
-anyway — so the patched atlas renders correctly **without any engine change**.
+### Verified rendering (rebuilt engine, Track B)
+
+A rebuilt Augustus with `LANGUAGE_HUNGARIAN` (see `trackb/`) was launched with
+the installed pack and screenshot-verified:
+
+- Large/menu font: `BeŐőŰűllítások ŐŐ Űű` renders with correct double acutes
+  (`docs/evidence/hu_glyphs_normal_font.png`).
+- Small plain font: `ŐŐŰŰőőűű` renders with correct double acutes
+  (`docs/evidence/hu_glyphs_small_font.png`).
+- In-city UI: `Fájl Beállítások Súgó Tanácsadók`, `Szűrők`, `Játéksebesség`,
+  `Munkanélküliség` all Hungarian (`docs/evidence/hu_city_ui.png`).
+- Engine log: `Detected language: Hungarian`, `Detected encoding: 1250`,
+  `0` "Translation key not found" entries.
+
+On a **stock** 4.0.0 binary (no Hungarian language support) the four special
+bytes fall back to Western slots and the glyphs render as `û ô`-style
+circumflexes; the rebuilt binary removes that limitation.
 
 ### Text conventions inside strings
 
@@ -240,12 +257,24 @@ LD_PRELOAD=/usr/lib/libpipewire-0.3.so.0 ./augustus-linux.AppImage
   engine still believes the encoding is Western. Cosmetic.
 - Audio is unchanged English (no Hungarian recordings exist).
 
-### Track B (future 1.0)
+### Track B (implemented here as `trackb/augustus-patches/`)
 
-Add `LANGUAGE_HUNGARIAN` to Augustus (`locale.h`, `locale.c`,
-`encoding.c`), so encoding is correctly Eastern European and Augustus' own
-strings can be translated in `src/translation/hungarian.c`. The atlas patch
-keeps working unchanged.
+- Add `LANGUAGE_HUNGARIAN` to Augustus (`locale.h`, `locale.c`,
+  `encoding.c`), so encoding is correctly Eastern European and Augustus' own
+  strings are translated in `src/translation/hungarian.c` (all 2,385 UI keys).
+- Detection string: `Új Játék` = `{ 0xDA, 0x6A, 0x20, 0x4A, 0xE1, 0x74, 0xE9,
+  0x6B, 0 }` (matches the pack's main-menu capitalisation).
+- The patch also fixes an upstream asset inconsistency: adds the missing
+  `Construction_Part_TimberPad_Shadow` / `catapult_fr_n_06_rock` /
+  `catapult_fr_n_07_rock` image definitions, case-alias PNG copies for
+  `Caravanserai_S_ON_*` and `Double_slash_*`, and placeholder death-frame PNGs
+  (`caravanserai_walker_death_06..08`, `overseer_death_05`,
+  `caravanserai_overseer_death_05`).
+- Build: `cmake -DCMAKE_BUILD_TYPE=Release -DSDL_VERSION=2 && make` against
+  commit `49d872c` of Keriew/augustus. Verified: language detected, encoding
+  1250, 0 untranslated keys, glyphs correct (see §4).
+
+The atlas patch keeps working unchanged.
 
 ---
 

@@ -86,7 +86,10 @@ Output is written to `dist/`.
 ```
 dist/                 ready-to-install pack (generated)
 translations/         Hungarian text deltas (UTF-8 JSON)
+translations/augustus/ Augustus engine-string translations (all TR_ keys)
 assets/               patched font atlas
+trackb/               Augustus engine patch (LANGUAGE_HUNGARIAN) + hungarian.c
+docs/evidence/        screenshot proof of Hungarian rendering
 tools/                build / validate / export helpers
 scripts/              build.sh, install.sh, quick-install.sh
 work/                 scratch space for translation chunks (git-ignored)
