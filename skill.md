@@ -16,6 +16,7 @@ rebuilding the game engine.
 - Installed target: `<game>/Language/Hungarian/`
 - Augustus config: `<game>/augustus.ini` (`ui_language_dir=Language/Hungarian`)
 - Config backup: `<game>/augustus.ini.bak-prehungarian`
+- Root atlas backups (for stock AppImage): `<game>/c3.sg2.bak-prehungarian-atlas`, `<game>/c3.555.bak-prehungarian-atlas`
 
 ## Prerequisites
 
@@ -27,8 +28,9 @@ rebuilding the game engine.
 
 Auto-detects the local Caesar III installation (or accepts an explicit path),
 builds `dist/` from the user's English baselines if needed, copies the pack
-into `<game>/Language/Hungarian/`, backs up `augustus.ini`, and sets
-`ui_language_dir=Language/Hungarian`:
+into `<game>/Language/Hungarian/`, installs patched `c3.sg2`/`c3.555` into the
+game root (backups `*.bak-prehungarian-atlas`) for the stock AppImage, backs up
+`augustus.ini`, and sets `ui_language_dir=Language/Hungarian`:
 
 ```sh
 /home/sysop/cesar3/scripts/install.sh
@@ -103,8 +105,9 @@ Visual smoke checks in-game:
 
 ## Uninstall / Rollback to English
 
-Restores `augustus.ini` from `augustus.ini.bak-prehungarian` and removes
-`Language/Hungarian/`:
+Restores `augustus.ini` from `augustus.ini.bak-prehungarian`, removes
+`Language/Hungarian/`, and restores backed-up root atlases
+(`c3.sg2`/`c3.555.bak-prehungarian-atlas`) if present:
 
 ```sh
 /home/sysop/cesar3/scripts/install.sh --uninstall /home/sysop/Games/gog/caesar-iii

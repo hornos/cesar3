@@ -41,12 +41,18 @@ curl -fsSL https://raw.githubusercontent.com/hornos/cesar3/main/scripts/quick-in
 Or pass an explicit game path:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/hornos/cesar3/main/scripts/quick-install.sh | bash -s -- /path/to/caesar-iii
+curl -fsSL https://raw.githubusercontent.com/hornos/caesar-iii/main/scripts/quick-install.sh | bash -s -- /path/to/caesar-iii
 ```
 
 The installer builds `dist/` from your original English baselines if needed,
 copies the pack into `<game>/Language/Hungarian/`, backs up `augustus.ini` to
-`augustus.ini.bak-prehungarian`, and sets `ui_language_dir=Language/Hungarian`.
+`augustus.ini.bak-prehungarian`, sets `ui_language_dir=Language/Hungarian`, and
+installs the patched font atlas as **lowercase** root files `c3.sg2`/`c3.555`
+(backed up as `c3.sg2.bak-prehungarian-atlas` / `c3.555.bak-prehungarian-atlas`)
+so the **stock Augustus AppImage** renders Hungarian accents (`ő`/`ű`, and
+correct `ó`/`Ó` with the rebuilt engine) correctly. Climate atlases
+(`c3_north.*` / `c3_south.*`) should also be patched if present (the installer
+currently patches the root lowercase pair; see [spec.md](spec.md) for details).
 
 To uninstall and revert to English:
 
@@ -58,7 +64,9 @@ Manual alternative:
 
 1. Copy `dist/c3.eng`, `dist/C3_mm.eng`, `dist/c3.sg2`, `dist/c3.555` into
    `<game>/Language/Hungarian/`.
-2. In `<game>/augustus.ini` set:
+2. Copy `dist/c3.sg2`, `dist/c3.555` to the game root as `c3.sg2`, `c3.555`
+   (back up the originals first) if you use the stock AppImage.
+3. In `<game>/augustus.ini` set:
    ```ini
    ui_language_dir=Language/Hungarian
    ```

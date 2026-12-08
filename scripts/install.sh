@@ -61,6 +61,16 @@ INI="$GAME/augustus.ini"
 DEST="$GAME/Language/Hungarian"
 
 if [[ "$UNINSTALL" -eq 1 ]]; then
+    # Restore root atlas backups (for stock AppImage / non-localized atlas loading)
+    for f in c3.sg2 c3.555; do
+        if [[ -f "$GAME/$f.bak-prehungarian-atlas" ]]; then
+            mv "$GAME/$f.bak-prehungarian-atlas" "$GAME/$f"
+            echo "restored $GAME/$f from backup"
+        else
+            # If no backup exists, leave the file in place (user may have their own copy)
+            :
+        fi
+    done
     if [[ -f "$INI.bak-prehungarian" ]]; then
         mv "$INI.bak-prehungarian" "$INI"
         echo "restored $INI from backup"
@@ -94,6 +104,31 @@ if [[ -f "$INI" && ! -f "$INI.bak-prehungarian" ]]; then
     echo "backed up $INI -> $INI.bak-prehungarian"
 fi
 
+# For stock AppImage (which loads root c3.sg2/c3.555 by lowercase name), install patched atlas
+# into the game root. This fixes ő/ű glyphs on stock builds even without language atlas localization.
+for f in c3.sg2 c3.555; do
+    if [[ -f "$GAME/$f" && ! -f "$GAME/$f.bak-prehungarian-atlas" ]]; then
+        cp "$GAME/$f" "$GAME/$f.bak-prehungarian-atlas"
+        echo "backed up root $GAME/$f -> $GAME/$f.bak-prehungarian-atlas"
+    fi
+    if [[ -f "$DIST/$f" ]]; then
+        cp "$DIST/$f" "$GAME/$f"
+        echo "installed patched $f -> $GAME/$f"
+    fi
+done
+# Also patch climate variants when present (same atlas used for Hungarian text in font group)
+for f in c3_north.sg2 c3_north.555 C3_North.sg2 C3_North.555 c3_south.sg2 c3_south.555 C3_south.sg2 C3_south.555; do
+    if [[ -f "$GAME/$f" ]]; then
+        if [[ -f "$DIST/c3.sg2" && "$f" == *.sg2 ]]; then
+            cp "$DIST/c3.sg2" "$GAME/$f"
+        fi
+        if [[ -f "$DIST/c3.555" && "$f" == *.555 ]]; then
+            cp "$DIST/c3.555" "$GAME/$f"
+        fi
+        echo "patched climate atlas $f"
+    fi
+done
+
 if [[ -f "$INI" ]] && grep -q '^ui_language_dir' "$INI"; then
     sed -i 's|^ui_language_dir.*|ui_language_dir=Language/Hungarian|' "$INI"
 elif [[ -f "$INI" ]]; then
@@ -106,6 +141,7 @@ echo
 echo "Installed Hungarian language pack into: $DEST"
 ls -lh "$DEST"
 echo
+echo "Patched root atlases installed: $GAME/c3.sg2, $GAME/c3.555 (backed up as *.bak-prehungarian-atlas)"
 echo "Config ($INI):"
 grep '^ui_language_dir' "$INI"
 echo

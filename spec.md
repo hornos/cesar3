@@ -113,6 +113,8 @@ missing letters × ten font styles. Every other glyph is byte-identical to the
 stock atlas; because the redrawn glyphs change size, the `c3.sg2` offset table
 is renumbered and `c3.555` grows by 516 bytes.
 
+**Stock-AppImage note.** Augustus 4.0.0's stock AppImage looks for the **lowercase** root files `c3.sg2`/`c3.555` (main atlas localization is not relied upon), and prefers language-dir atlases only when the game loads them from `<ui_language_dir>`. This pack installs the patched atlas at the game root as `c3.sg2`/`c3.555` (backing up originals to `*.bak-prehungarian-atlas`) so `ő`/`ű` render correctly even with the stock AppImage.
+
 #### Correcting the `ó`/`Ó` slots in `CHAR_TO_FONT_IMAGE_EASTERN`
 
 Upstream's `CHAR_TO_FONT_IMAGE_EASTERN` table is tuned for the **Polish** atlas,
