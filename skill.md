@@ -115,3 +115,27 @@ Restores `augustus.ini` from `augustus.ini.bak-prehungarian` and removes
 See `spec.md` in the same directory for binary layouts, CP1250 byte/glyph slot
 mappings, inline `@P`/`@L`/`@<id>word` markup rules, and Track B upstream
 roadmap.
+
+## Track B — Rebuilt Engine with Full Hungarian Support
+
+The stock Augustus 4.0.0 binary does not know `LANGUAGE_HUNGARIAN`; the four
+double-acute glyphs (`Ő ő Ű ű`) fall back to circumflex look-alikes and
+Augustus' own UI strings stay English. A rebuilt engine fixes both.
+
+- Patch: `trackb/augustus-patches/0001-hungarian-language.patch` (apply to
+  Keriew/augustus commit `49d872c`), plus `src/translation/hungarian.c`
+  translating all 2,385 engine UI keys.
+- Prebuilt binary from this machine: `/tmp/opencode/c3/build/augustus`
+  (may not survive a reboot; rebuild with
+  `cmake -DCMAKE_BUILD_TYPE=Release -DSDL_VERSION=2 .. && make`).
+- Verified in-game: `Detected language: Hungarian`, `Detected encoding: 1250`,
+  0 untranslated keys, correct `Ő ő Ű ű` glyphs in both menu and small fonts
+  (evidence: `docs/evidence/`).
+
+Launch the rebuilt engine the same way as the AppImage:
+
+```sh
+cd /home/sysop/Games/gog/caesar-iii
+LD_PRELOAD=/usr/lib/libpipewire-0.3.so.0 /path/to/rebuilt/augustus
+```
+
